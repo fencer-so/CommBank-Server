@@ -18,9 +18,21 @@ public class FakeGoalsService : IGoalsService
     public async Task<List<Goal>> GetAsync() =>
         await Task.FromResult(_goals);
 
-    public async Task<List<Goal>?> GetForUserAsync(string id) =>
-        await Task.FromResult(_goals);
+    public Task<List<Goal>?> GetForUserAsync(string id)
+{
+    Console.WriteLine($"Requested UserId: {id}");
 
+    foreach (var goal in _goals)
+    {
+        Console.WriteLine($"Goal: {goal.Name}, UserId: {goal.UserId}");
+    }
+
+    var result = _goals.Where(goal => goal.UserId == id).ToList();
+
+    Console.WriteLine($"Number of matching goals: {result.Count}");
+
+    return Task.FromResult<List<Goal>?>(result);
+}
     public async Task<Goal?> GetAsync(string id) =>
         await Task.FromResult(_goal);
 
