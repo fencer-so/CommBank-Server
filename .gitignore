@@ -405,3 +405,10 @@ ASALocalRun/
 .localhistory/
 
 
+
+# Local database credentials
+CommBank-Server/Secrets.json
+
+# Postman local workspace files
+.postman/
+postman/
