@@ -11,8 +11,28 @@ builder.Services.AddSwaggerGen();
 
 builder.Configuration.SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("Secrets.json");
 
-var mongoClient = new MongoClient(builder.Configuration.GetConnectionString("CommBank"));
-var mongoDatabase = mongoClient.GetDatabase("CommBank");
+var mongoClient = new MongoClient(builder.Configuration.GetConnectionString("Commbank"));
+
+var mongoDatabase = mongoClient.GetDatabase("Commbank");
+
+var collections = await mongoDatabase.ListCollectionNames().ToListAsync();
+var goalCount = await mongoDatabase
+    .GetCollection<Goal>("goals")
+    .CountDocumentsAsync(FilterDefinition<Goal>.Empty);
+var testGoals = await mongoDatabase
+    .GetCollection<Goal>("goals")
+    .Find(_ => true)
+    .ToListAsync();
+var testGoal = await mongoDatabase
+    .GetCollection<Goal>("goals")
+    .Find(x => x.Id == "62a3f587102e921da1253d32")
+    .FirstOrDefaultAsync();
+
+Console.WriteLine("Goal found by ID: " + (testGoal != null));
+Console.WriteLine("Goals successfully mapped: " + testGoals.Count);
+
+Console.WriteLine("Number of goals found: " + goalCount);
+Console.WriteLine("Collections found: " + string.Join(", ", collections));
 
 IAccountsService accountsService = new AccountsService(mongoDatabase);
 IAuthService authService = new AuthService(mongoDatabase);
