@@ -1,3 +1,11 @@
+CommBank-Server/Secrets.json
+./CommBank-Server/Secrets.json
+
+postman
+./postman
+postman/*
+./postman/*
+
 # globs
 Makefile.in
 *.userprefs
