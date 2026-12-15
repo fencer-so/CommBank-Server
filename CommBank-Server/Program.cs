@@ -1,18 +1,37 @@
-﻿using CommBank.Models;
+﻿using CommBank.Configuration;
+using CommBank.Data;
 using CommBank.Services;
 using MongoDB.Driver;
 
+DatabaseConfiguration.LoadDotEnvIfPresent(Directory.GetCurrentDirectory());
+
 var builder = WebApplication.CreateBuilder(args);
+
+DatabaseConfiguration.LoadDotEnvIfPresent(builder.Environment.ContentRootPath);
+
+builder.Configuration
+    .AddJsonFile(Path.Combine(builder.Environment.ContentRootPath, "Secrets.json"), optional: true, reloadOnChange: true)
+    .AddJsonFile(Path.Combine(builder.Environment.ContentRootPath, "Secrets.local.json"), optional: true, reloadOnChange: true)
+    .AddEnvironmentVariables();
 
 builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Configuration.SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("Secrets.json");
+var connectionString = DatabaseConfiguration.ResolveConnectionString(builder.Configuration);
+var databaseName = DatabaseConfiguration.ResolveDatabaseName(builder.Configuration);
 
-var mongoClient = new MongoClient(builder.Configuration.GetConnectionString("CommBank"));
-var mongoDatabase = mongoClient.GetDatabase("CommBank");
+var mongoClient = new MongoClient(connectionString);
+var mongoDatabase = mongoClient.GetDatabase(databaseName);
+
+await DatabaseConfiguration.VerifyConnectionAsync(mongoDatabase);
+
+if (args.Contains("--seed", StringComparer.OrdinalIgnoreCase))
+{
+    await DatabaseSeeder.SeedAsync(mongoDatabase, builder.Environment.ContentRootPath);
+    return;
+}
 
 IAccountsService accountsService = new AccountsService(mongoDatabase);
 IAuthService authService = new AuthService(mongoDatabase);
@@ -32,7 +51,7 @@ builder.Services.AddCors();
 
 var app = builder.Build();
 
-app.UseCors(builder => builder
+app.UseCors(corsBuilder => corsBuilder
    .AllowAnyOrigin()
    .AllowAnyMethod()
    .AllowAnyHeader());
@@ -50,4 +69,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
