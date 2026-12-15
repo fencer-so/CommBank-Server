@@ -1,7 +1,29 @@
-# Baseline API Evidence (Before `Goal.Icon`)
+# Baseline API Example & Evidence (Before `Goal.Icon`)
 
-Status: **Awaiting MongoDB Atlas configuration.**
+> **Execution Status:** **Not live-executed** (awaiting MongoDB Atlas cluster & local connection string). The request and expected response below are derived directly from `test_api_before.md`, `GoalController.cs`, and `CommBank-Server/Data/Goals.json`.
 
-Live API testing against `GET http://localhost:5203/api/Goal/62a3f587102e921da1253d32` could not be executed yet because the MongoDB Atlas cluster, database user, and local connection string are still being configured.
+## Postman Request
 
-Once Atlas is configured and seeded (`dotnet run --project CommBank-Server -- --seed`), capture the baseline response on the pre-modification commit or against a document without `Icon` here (sanitized).
+- **Method:** `GET`
+- **URL:** `http://localhost:5203/api/Goal/62a3f587102e921da1253d32`
+- **Headers:**
+  - `Accept: application/json`
+
+## Expected Response (Pre-Modification `Goal` Model)
+
+- **Expected HTTP Status:** `200 OK`
+- **Expected Response Body (without `icon` property):**
+
+```json
+{
+  "id": "62a3f587102e921da1253d32",
+  "name": "House Down Payment",
+  "targetAmount": 100000,
+  "targetDate": "2025-01-08T05:00:00Z",
+  "balance": 73501.82,
+  "created": "2022-06-11T01:53:10.857Z",
+  "transactionIds": null,
+  "tagIds": null,
+  "userId": "62a29c15f4605c4c9fa7f306"
+}
+```

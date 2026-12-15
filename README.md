@@ -85,6 +85,8 @@ Target endpoint from the simulation instructions:
 - `GET http://localhost:5203/api/Goal/62a3f587102e921da1253d32`
 - `PUT http://localhost:5203/api/Goal/62a3f587102e921da1253d32`
 
+Importable Postman requests are available in `postman/CommBank-Goal.postman_collection.json`, with before/after request and expected JSON response examples in `evidence/before/README.md` and `evidence/after/README.md`.
+
 > Note: `GoalController.Update` (`PUT /api/Goal/{id}`) uses `ReplaceOneAsync` to replace the entire `Goal` document, so include existing `Goal` properties alongside `"icon"` when updating via `PUT` to preserve all other fields.
 
 ## Optional `Goal.Icon` Property
