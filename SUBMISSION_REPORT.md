@@ -40,7 +40,8 @@ Implement and verify the Forage CommBank Backend Engineering simulation task:
 - `CommBank.Tests/DatabaseConfigurationTests.cs` — xUnit tests covering connection string priority, placeholder/invalid connection string rejection, default database name `"CommBank"`, and BSON parsing of all 5 official seed files.
 - `.env.example` — Sanitized environment variable template.
 - `README.md` — Setup, Atlas configuration, seeding, execution, and test instructions.
-- `evidence/before/README.md` and `evidence/after/README.md` — Honest status markers awaiting live MongoDB Atlas configuration.
+- `evidence/before/README.md` and `evidence/after/README.md` — Before/after Postman request examples and expected JSON responses (marked as not live-executed pending Atlas credentials).
+- `postman/CommBank-Goal.postman_collection.json` — Importable Postman v2.1 collection for baseline `GET`, `PUT`, and post-modification `GET` verification.
 - `SUBMISSION_REPORT.md` — This report.
 
 ## 5. MongoDB Integration & Seeding Summary
@@ -63,11 +64,11 @@ Added `public string? Icon { get; set; }` to `CommBank-Server/Models/Goal.cs`:
 - `dotnet test Server.sln --no-build --verbosity normal` — **Passed: 32, Failed: 0, Skipped: 0, Total: 32** (all pre-existing controller tests + new `GoalIconTests` and `DatabaseConfigurationTests`).
 - `dotnet run --project CommBank-Server --no-build` (unconfigured) — **Verified fail-fast** (`InvalidOperationException` raised without starting in a broken state or printing secrets).
 
-### Awaiting MongoDB Atlas Setup (Cannot Be Verified Offline)
+### Awaiting MongoDB Atlas Setup (Untested / Blocked on Atlas Credentials)
 - Live MongoDB Atlas cluster connection (`DatabaseConfiguration.VerifyConnectionAsync` against Atlas).
 - Live database seeding against Atlas (`dotnet run --project CommBank-Server -- --seed`).
-- Live HTTP baseline `GET http://localhost:5203/api/Goal/62a3f587102e921da1253d32` without `Icon` (`evidence/before/`).
-- Live HTTP post-modification `PUT` and `GET http://localhost:5203/api/Goal/62a3f587102e921da1253d32` with `"icon": "🤺"` (`evidence/after/`).
+- Live HTTP baseline `GET http://localhost:5203/api/Goal/62a3f587102e921da1253d32` without `Icon` (expected example documented in `evidence/before/README.md`).
+- Live HTTP post-modification `PUT` and `GET http://localhost:5203/api/Goal/62a3f587102e921da1253d32` with `"icon": "🤺"` (expected examples documented in `evidence/after/README.md` and `postman/CommBank-Goal.postman_collection.json`).
 
 ## 8. Security Considerations
 
