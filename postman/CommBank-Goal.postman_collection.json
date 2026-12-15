@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "CommBank Server - Goal Icon Verification",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Before/after Postman requests for verifying the optional Goal.Icon field in CommBank-Server."
+  },
+  "item": [
+    {
+      "name": "1. Baseline GET Goal (Before Icon)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5203/api/Goal/62a3f587102e921da1253d32",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5203",
+          "path": [
+            "api",
+            "Goal",
+            "62a3f587102e921da1253d32"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. PUT Goal With Icon (Full Document)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"62a3f587102e921da1253d32\",\n  \"name\": \"House Down Payment\",\n  \"targetAmount\": 100000,\n  \"targetDate\": \"2025-01-08T05:00:00Z\",\n  \"balance\": 73501.82,\n  \"created\": \"2022-06-11T01:53:10.857Z\",\n  \"transactionIds\": null,\n  \"tagIds\": null,\n  \"userId\": \"62a29c15f4605c4c9fa7f306\",\n  \"icon\": \"🤺\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5203/api/Goal/62a3f587102e921da1253d32",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5203",
+          "path": [
+            "api",
+            "Goal",
+            "62a3f587102e921da1253d32"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Post-Modification GET Goal (Verify Icon)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5203/api/Goal/62a3f587102e921da1253d32",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5203",
+          "path": [
+            "api",
+            "Goal",
+            "62a3f587102e921da1253d32"
+          ]
+        }
+      }
+    }
+  ]
+}
