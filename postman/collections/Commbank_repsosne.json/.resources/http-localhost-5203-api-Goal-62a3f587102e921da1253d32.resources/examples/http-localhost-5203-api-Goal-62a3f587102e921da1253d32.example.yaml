@@ -1,0 +1,29 @@
+$kind: http-example
+name: http://localhost:5203/api/Goal/62a3f587102e921da1253d32
+request:
+  url: http://localhost:5203/api/Goal/62a3f587102e921da1253d32
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+    Date: Thu, 17 Dec 2026 20:45:57 GMT
+    Server: Kestrel
+    Transfer-Encoding: chunked
+  body:
+    type: json
+    content: |-
+      {
+        "id": "62a3f587102e921da1253d32",
+        "icon": "🤺",
+        "name": null,
+        "targetAmount": 0,
+        "targetDate": "0001-01-01T00:00:00Z",
+        "balance": 0,
+        "created": "2026-12-17T20:36:27.412Z",
+        "transactionIds": null,
+        "tagIds": null,
+        "userId": null
+      }
+order: 1000
