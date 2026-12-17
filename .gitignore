@@ -400,8 +400,6 @@ ASALocalRun/
 
 # MFractors (Xamarin productivity tool) working folder
 .mfractor/
-
+Secrets.json
 # Local History for Visual Studio
 .localhistory/
-
-
