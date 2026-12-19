@@ -405,3 +405,7 @@ ASALocalRun/
 .localhistory/
 
 
+
+# Local secret overrides (never commit real connection strings)
+Secrets.local.json
+*.secrets.json
