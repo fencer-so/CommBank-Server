@@ -19,17 +19,34 @@ public class FakeGoalsService : IGoalsService
         await Task.FromResult(_goals);
 
     public async Task<List<Goal>?> GetForUserAsync(string id) =>
-        await Task.FromResult(_goals);
+        await Task.FromResult(_goals.Where(g => g.UserId == id).ToList());
 
     public async Task<Goal?> GetAsync(string id) =>
-        await Task.FromResult(_goal);
+        await Task.FromResult(_goals.FirstOrDefault(g => g.Id == id));
 
-    public async Task CreateAsync(Goal newGoal) =>
-        await Task.FromResult(true);
+    public async Task CreateAsync(Goal newGoal)
+    {
+        _goals.Add(newGoal);
+        await Task.CompletedTask;
+    }
 
-    public async Task UpdateAsync(string id, Goal updatedGoal) =>
-        await Task.FromResult(true);
+    public async Task UpdateAsync(string id, Goal updatedGoal)
+    {
+        var index = _goals.FindIndex(g => g.Id == id);
+        if (index >= 0)
+        {
+            _goals[index] = updatedGoal;
+        }
+        if (_goal.Id == id)
+        {
+            _goal = updatedGoal;
+        }
+        await Task.CompletedTask;
+    }
 
-    public async Task RemoveAsync(string id) =>
-        await Task.FromResult(true);
+    public async Task RemoveAsync(string id)
+    {
+        _goals.RemoveAll(g => g.Id == id);
+        await Task.CompletedTask;
+    }
 }

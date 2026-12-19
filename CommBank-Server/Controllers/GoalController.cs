@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 using CommBank.Services;
 using CommBank.Models;
 
@@ -69,8 +70,13 @@ public class GoalController : ControllerBase
     }
 
     [HttpPut("{id:length(24)}")]
-    public async Task<IActionResult> Update(string id, Goal updatedGoal)
+    public async Task<IActionResult> Update(string id, [FromBody] JsonElement updatedFields)
     {
+        if (updatedFields.ValueKind != JsonValueKind.Object)
+        {
+            return BadRequest();
+        }
+
         var goal = await _goalsService.GetAsync(id);
 
         if (goal is null)
@@ -78,9 +84,59 @@ public class GoalController : ControllerBase
             return NotFound();
         }
 
-        updatedGoal.Id = goal.Id;
+        Goal? parsed;
+        try
+        {
+            parsed = JsonSerializer.Deserialize<Goal>(
+                updatedFields.GetRawText(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+            );
+        }
+        catch (JsonException)
+        {
+            return BadRequest();
+        }
 
-        await _goalsService.UpdateAsync(id, updatedGoal);
+        if (parsed is null)
+        {
+            return BadRequest();
+        }
+
+        // Apply only properties present in the request so partial updates (e.g. {"icon": "..."})
+        // preserve all existing Goal fields while still supporting full Goal PUT payloads.
+        var presentKeys = new HashSet<string>(
+            updatedFields.EnumerateObject().Select(prop => prop.Name),
+            StringComparer.OrdinalIgnoreCase
+        );
+
+        if (presentKeys.Contains(nameof(Goal.Name)))
+            goal.Name = parsed.Name;
+
+        if (presentKeys.Contains(nameof(Goal.TargetAmount)))
+            goal.TargetAmount = parsed.TargetAmount;
+
+        if (presentKeys.Contains(nameof(Goal.TargetDate)))
+            goal.TargetDate = parsed.TargetDate;
+
+        if (presentKeys.Contains(nameof(Goal.Balance)))
+            goal.Balance = parsed.Balance;
+
+        if (presentKeys.Contains(nameof(Goal.Created)))
+            goal.Created = parsed.Created;
+
+        if (presentKeys.Contains(nameof(Goal.TransactionIds)))
+            goal.TransactionIds = parsed.TransactionIds;
+
+        if (presentKeys.Contains(nameof(Goal.TagIds)))
+            goal.TagIds = parsed.TagIds;
+
+        if (presentKeys.Contains(nameof(Goal.Icon)))
+            goal.Icon = parsed.Icon;
+
+        if (presentKeys.Contains(nameof(Goal.UserId)))
+            goal.UserId = parsed.UserId;
+
+        await _goalsService.UpdateAsync(id, goal);
 
         return NoContent();
     }
