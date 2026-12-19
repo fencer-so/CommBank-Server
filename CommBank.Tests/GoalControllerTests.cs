@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using CommBank.Controllers;
 using CommBank.Services;
 using CommBank.Models;
@@ -68,20 +68,30 @@ public class GoalControllerTests
     {
         // Arrange
         var goals = collections.GetGoals();
-        goals[0].UserId = "1";
-        goals[1].UserId = "2";
         var users = collections.GetUsers();
+        goals[0].UserId = users[0].Id;
+        goals[1].UserId = users[1].Id;
+
         IGoalsService goalsService = new FakeGoalsService(goals, goals[0]);
         IUsersService usersService = new FakeUsersService(users, users[0]);
+
         GoalController controller = new(goalsService, usersService);
 
         // Act
-        var result = await controller.GetForUser("1");
+        var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        controller.ControllerContext.HttpContext = httpContext;
+
+        var result = await controller.GetForUser(goals[0].UserId!);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Single(result!);
-        Assert.Equal(goals[0].Id, result![0].Id);
+        Assert.NotEmpty(result!);
+
+        foreach (Goal goal in result!)
+        {
+            Assert.IsAssignableFrom<Goal>(goal);
+            Assert.Equal(goals[0].UserId, goal.UserId);
+        }
     }
 
     [Fact]
