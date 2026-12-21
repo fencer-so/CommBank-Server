@@ -63,12 +63,25 @@ public class GoalControllerTests
     }
 
     [Fact]
-    public async void GetForUser()
+    public async Task GetForUser()
     {
         // Arrange
-        
+        var goals = collections.GetGoals();
+        var users = collections.GetUsers();
+        IGoalsService goalsService = new FakeGoalsService(goals, goals[0]);
+        IUsersService usersService = new FakeUsersService(users, users[0]);
+        GoalController controller = new(goalsService, usersService);
+
         // Act
-        
+        var result = await controller.GetForUser(users[0].Id!);
+
         // Assert
+        var actualGoals = Assert.IsAssignableFrom<List<Goal>>(result);
+        Assert.Equal(goals.Count, actualGoals.Count);
+        for (var index = 0; index < goals.Count; index++)
+        {
+            Assert.Equal(goals[index].Id, actualGoals[index].Id);
+            Assert.Equal(goals[index].Name, actualGoals[index].Name);
+        }
     }
 }
