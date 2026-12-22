@@ -404,4 +404,10 @@ ASALocalRun/
 # Local History for Visual Studio
 .localhistory/
 
+# Environment and local secret files
+.env
+.env.*
+!.env.example
+**/Secrets.local.json
+
 
