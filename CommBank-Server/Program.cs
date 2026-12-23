@@ -1,4 +1,5 @@
-﻿using CommBank.Models;
+﻿using System.Security.Authentication;
+using CommBank.Models;
 using CommBank.Services;
 using MongoDB.Driver;
 
@@ -11,8 +12,17 @@ builder.Services.AddSwaggerGen();
 
 builder.Configuration.SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("Secrets.json");
 
-var mongoClient = new MongoClient(builder.Configuration.GetConnectionString("CommBank"));
-var mongoDatabase = mongoClient.GetDatabase("CommBank");
+AppContext.SetSwitch("System.Net.Security.UseNetworkFramework", true);
+var connectionString = builder.Configuration.GetConnectionString("Commbank");
+
+var settings = MongoClientSettings.FromConnectionString(connectionString);
+settings.SslSettings = new SslSettings
+{
+    EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
+};
+
+var mongoClient = new MongoClient(settings);
+var mongoDatabase = mongoClient.GetDatabase("Commbank");
 
 IAccountsService accountsService = new AccountsService(mongoDatabase);
 IAuthService authService = new AuthService(mongoDatabase);
