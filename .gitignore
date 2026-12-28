@@ -404,4 +404,6 @@ ASALocalRun/
 # Local History for Visual Studio
 .localhistory/
 
-
+# Local secrets (do not commit)
+Secrets.json
+CommBank-Server/Secrets.json
