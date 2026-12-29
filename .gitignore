@@ -404,4 +404,7 @@ ASALocalRun/
 # Local History for Visual Studio
 .localhistory/
 
+# Sensitive configuration files
+.env
+CommBank-Server/Secrets.json
 
