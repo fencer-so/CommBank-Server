@@ -67,23 +67,23 @@ public class GoalController : ControllerBase
 
         return CreatedAtAction(nameof(Get), new { id = newGoal.Id }, newGoal);
     }
+[HttpPut("{id:length(24)}")]
+public async Task<IActionResult> Update(
+    string id, UpdateGoalIconRequest request)
+{
+    var goal = await _goalsService.GetAsync(id);
 
-    [HttpPut("{id:length(24)}")]
-    public async Task<IActionResult> Update(string id, Goal updatedGoal)
+    if (goal is null)
     {
-        var goal = await _goalsService.GetAsync(id);
-
-        if (goal is null)
-        {
-            return NotFound();
-        }
-
-        updatedGoal.Id = goal.Id;
-
-        await _goalsService.UpdateAsync(id, updatedGoal);
-
-        return NoContent();
+        return NotFound();
     }
+
+    goal.Icon = request.Icon;
+
+    await _goalsService.UpdateAsync(id, goal);
+
+    return NoContent();
+}
 
     [HttpDelete("{id:length(24)}")]
     public async Task<IActionResult> Delete(string id)
@@ -99,4 +99,8 @@ public class GoalController : ControllerBase
 
         return NoContent();
     }
+}
+public class UpdateGoalIconRequest
+{
+    public string? Icon { get; set; }
 }
