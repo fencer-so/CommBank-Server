@@ -1,4 +1,5 @@
 ﻿
+
 using CommBank.Models;
 using MongoDB.Driver;
 
@@ -33,13 +34,9 @@ public class UsersService : IUsersService
             return;
 
         if (string.IsNullOrWhiteSpace(updatedUser.Password))
-        {
             updatedUser.Password = existingUser.Password;
-        }
         else
-        {
             updatedUser.Password = BCrypt.Net.BCrypt.HashPassword(updatedUser.Password);
-        }
 
         updatedUser.Id = existingUser.Id;
 
@@ -51,4 +48,27 @@ public class UsersService : IUsersService
 
     public async Task RemoveAsync(string id) =>
         await _usersCollection.DeleteOneAsync(x => x.Id == id);
+
+    public async Task AddAccountIdAsync(string userId, string accountId)
+    {
+        // Initialize AccountIds if it is null
+        await _usersCollection.UpdateOneAsync(
+            x => x.Id == userId && x.AccountIds == null,
+            Builders<User>.Update.Set(x => x.AccountIds, new List<string>())
+        );
+
+        // Add account ID without duplicates
+        await _usersCollection.UpdateOneAsync(
+            x => x.Id == userId,
+            Builders<User>.Update.AddToSet(x => x.AccountIds, accountId)
+        );
+    }
+
+    public async Task RemoveAccountIdAsync(string userId, string accountId)
+    {
+        await _usersCollection.UpdateOneAsync(
+            x => x.Id == userId,
+            Builders<User>.Update.Pull(x => x.AccountIds, accountId)
+        );
+    }
 }

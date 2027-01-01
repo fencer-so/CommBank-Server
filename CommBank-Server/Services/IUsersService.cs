@@ -9,5 +9,8 @@ namespace CommBank.Services
         Task<User?> GetAsync(string id);
         Task RemoveAsync(string id);
         Task UpdateAsync(string id, User updatedUser);
+
+        Task AddAccountIdAsync(string userId, string accountId);
+        Task RemoveAccountIdAsync(string userId, string accountId);
     }
 }

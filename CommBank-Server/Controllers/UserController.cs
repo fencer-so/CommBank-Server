@@ -1,12 +1,17 @@
 ﻿
 
+
+
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using CommBank.Models;
 using CommBank.Services;
 
 namespace CommBank.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class UserController : ControllerBase
 {
@@ -15,6 +20,11 @@ public class UserController : ControllerBase
     public UserController(IUsersService usersService)
     {
         _usersService = usersService;
+    }
+
+    private string? GetCurrentUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 
     private static UserResponse ToResponse(User user)
@@ -30,41 +40,61 @@ public class UserController : ControllerBase
         };
     }
 
+    // GET: api/User
     [HttpGet]
-    public async Task<List<UserResponse>> Get()
+    public async Task<ActionResult<UserResponse>> Get()
     {
-        var users = await _usersService.GetAsync();
-        return users.Select(ToResponse).ToList();
+        var userId = GetCurrentUserId();
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var user = await _usersService.GetAsync(userId);
+
+        if (user is null)
+            return NotFound();
+
+        return Ok(ToResponse(user));
     }
 
+    // GET: api/User/{id}
     [HttpGet("{id:length(24)}")]
     public async Task<ActionResult<UserResponse>> Get(string id)
     {
+        var userId = GetCurrentUserId();
+
+        if (userId != id)
+            return NotFound();
+
         var user = await _usersService.GetAsync(id);
 
         if (user is null)
             return NotFound();
 
-        return ToResponse(user);
+        return Ok(ToResponse(user));
     }
 
+    // POST: api/User (Public registration)
+    [AllowAnonymous]
     [HttpPost]
     public async Task<IActionResult> Post(User newUser)
     {
         await _usersService.CreateAsync(newUser);
 
-        return CreatedAtAction(
-            nameof(Get),
-            new { id = newUser.Id },
-            ToResponse(newUser)
-        );
+        return StatusCode(201, ToResponse(newUser));
     }
 
+    // PUT: api/User/{id}
     [HttpPut("{id:length(24)}")]
     public async Task<IActionResult> Update(
         string id,
         UserUpdateRequest updatedUser)
     {
+        var userId = GetCurrentUserId();
+
+        if (userId != id)
+            return NotFound();
+
         var user = await _usersService.GetAsync(id);
 
         if (user is null)
@@ -86,9 +116,15 @@ public class UserController : ControllerBase
         return NoContent();
     }
 
+    // DELETE: api/User/{id}
     [HttpDelete("{id:length(24)}")]
     public async Task<IActionResult> Delete(string id)
     {
+        var userId = GetCurrentUserId();
+
+        if (userId != id)
+            return NotFound();
+
         var user = await _usersService.GetAsync(id);
 
         if (user is null)
