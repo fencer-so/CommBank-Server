@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using CommBank.Services;
 using CommBank.Models;
 
@@ -8,21 +9,38 @@ namespace CommBank.Controllers;
 [Route("api/Auth")]
 public class AuthController : ControllerBase
 {
-    private readonly AuthService _authService;
+    private readonly IAuthService _authService;
 
-    public AuthController(AuthService authService) =>
+    public AuthController(IAuthService authService)
+    {
         _authService = authService;
+    }
 
     [HttpPost("Login")]
-    public async Task<IActionResult> Post(LoginInput input)
+    public async Task<IActionResult> Post([FromBody] LoginInput input)
     {
-        var user = await _authService.Login(input.Email, input.Password);
-
-        if (user is null)
+        if (string.IsNullOrWhiteSpace(input.Email) ||
+            string.IsNullOrWhiteSpace(input.Password))
         {
-            return NotFound();
+            return BadRequest("Email and password are required.");
         }
 
-        return NoContent();
+        var user = await _authService.Login(
+            input.Email.Trim(),
+            input.Password
+        );
+
+        if (user == null)
+        {
+            return Unauthorized("Invalid email or password.");
+        }
+
+        return Ok(new
+        {
+            message = "Login successful",
+            userId = user.Id,
+            name = user.Name,
+            email = user.Email
+        });
     }
 }

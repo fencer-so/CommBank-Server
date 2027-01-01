@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using CommBank.Services;
 using CommBank.Models;
 
@@ -10,42 +11,54 @@ public class AccountController : ControllerBase
 {
     private readonly IAccountsService _accountsService;
 
-    public AccountController(IAccountsService accountsService) =>
+    public AccountController(IAccountsService accountsService)
+    {
         _accountsService = accountsService;
+    }
 
+    // GET: api/Account
     [HttpGet]
-    public async Task<List<Account>> Get() =>
-        await _accountsService.GetAsync();
+    public async Task<List<Account>> Get()
+    {
+        return await _accountsService.GetAsync();
+    }
 
+    // GET: api/Account/{id}
     [HttpGet("{id:length(24)}")]
     public async Task<ActionResult<Account>> Get(string id)
     {
         var account = await _accountsService.GetAsync(id);
 
-        if (account is null)
+        if (account == null)
         {
-            return NotFound();
+            return NotFound("Account not found.");
         }
 
-        return account;
+        return Ok(account);
     }
 
+    // POST: api/Account
     [HttpPost]
     public async Task<IActionResult> Post(Account newAccount)
     {
         await _accountsService.CreateAsync(newAccount);
 
-        return CreatedAtAction(nameof(Get), new { id = newAccount.Id }, newAccount);
+        return CreatedAtAction(
+            nameof(Get),
+            new { id = newAccount.Id },
+            newAccount
+        );
     }
 
+    // PUT: api/Account/{id}
     [HttpPut("{id:length(24)}")]
     public async Task<IActionResult> Update(string id, Account updatedAccount)
     {
         var account = await _accountsService.GetAsync(id);
 
-        if (account is null)
+        if (account == null)
         {
-            return NotFound();
+            return NotFound("Account not found.");
         }
 
         updatedAccount.Id = account.Id;
@@ -55,14 +68,15 @@ public class AccountController : ControllerBase
         return NoContent();
     }
 
+    // DELETE: api/Account/{id}
     [HttpDelete("{id:length(24)}")]
     public async Task<IActionResult> Delete(string id)
     {
         var account = await _accountsService.GetAsync(id);
 
-        if (account is null)
+        if (account == null)
         {
-            return NotFound();
+            return NotFound("Account not found.");
         }
 
         await _accountsService.RemoveAsync(id);
