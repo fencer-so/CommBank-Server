@@ -14,10 +14,14 @@ namespace CommBank.Controllers;
 public class TransactionController : ControllerBase
 {
     private readonly ITransactionsService _transactionsService;
+    private readonly IGoalsService _goalsService;
 
-    public TransactionController(ITransactionsService transactionsService)
+    public TransactionController(
+        ITransactionsService transactionsService,
+        IGoalsService goalsService)
     {
         _transactionsService = transactionsService;
+        _goalsService = goalsService;
     }
 
     private string? GetCurrentUserId()
@@ -34,7 +38,8 @@ public class TransactionController : ControllerBase
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
-        var transactions = await _transactionsService.GetForUserAsync(userId);
+        var transactions =
+            await _transactionsService.GetForUserAsync(userId);
 
         return Ok(transactions ?? new List<Transaction>());
     }
@@ -51,7 +56,8 @@ public class TransactionController : ControllerBase
         if (id != userId)
             return NotFound();
 
-        var transactions = await _transactionsService.GetForUserAsync(userId);
+        var transactions =
+            await _transactionsService.GetForUserAsync(userId);
 
         return Ok(transactions ?? new List<Transaction>());
     }
@@ -82,7 +88,17 @@ public class TransactionController : ControllerBase
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
-        // Never trust the UserId supplied by the client.
+        // Verify that the goal belongs to the logged-in user.
+        if (!string.IsNullOrWhiteSpace(newTransaction.GoalId))
+        {
+            var goal =
+                await _goalsService.GetAsync(newTransaction.GoalId);
+
+            if (goal == null || goal.UserId != userId)
+                return NotFound("Goal not found.");
+        }
+
+        // Never trust UserId supplied by the client.
         newTransaction.UserId = userId;
 
         await _transactionsService.CreateAsync(newTransaction);
@@ -109,6 +125,16 @@ public class TransactionController : ControllerBase
 
         if (transaction == null || transaction.UserId != userId)
             return NotFound("Transaction not found.");
+
+        // Verify that the new goal belongs to the logged-in user.
+        if (!string.IsNullOrWhiteSpace(updatedTransaction.GoalId))
+        {
+            var goal =
+                await _goalsService.GetAsync(updatedTransaction.GoalId);
+
+            if (goal == null || goal.UserId != userId)
+                return NotFound("Goal not found.");
+        }
 
         updatedTransaction.Id = transaction.Id;
         updatedTransaction.UserId = transaction.UserId;

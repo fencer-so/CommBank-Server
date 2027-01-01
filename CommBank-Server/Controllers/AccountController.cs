@@ -1,5 +1,4 @@
 ﻿
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
@@ -44,7 +43,6 @@ public class AccountController : ControllerBase
             return Unauthorized();
 
         var accountIds = user.AccountIds ?? new List<string>();
-
         var allAccounts = await _accountsService.GetAsync();
 
         var accounts = allAccounts
@@ -89,6 +87,10 @@ public class AccountController : ControllerBase
 
         if (user == null)
             return Unauthorized();
+
+        // Never trust IDs supplied by the client.
+        newAccount.Id = null;
+        newAccount.TransactionIds = new List<string>();
 
         await _accountsService.CreateAsync(newAccount);
 
@@ -157,4 +159,5 @@ public class AccountController : ControllerBase
 
         return NoContent();
     }
-}
+
+

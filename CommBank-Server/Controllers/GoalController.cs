@@ -64,10 +64,16 @@ public class GoalController : ControllerBase
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
-        // Never trust a UserId supplied by the client.
+        // Never trust IDs supplied by the client.
+        newGoal.Id = null;
         newGoal.UserId = userId;
+        newGoal.TransactionIds = new List<string>();
+        newGoal.TagIds = new List<string>();
 
         await _goalsService.CreateAsync(newGoal);
+
+        if (string.IsNullOrEmpty(newGoal.Id))
+            return StatusCode(500, "Goal creation failed.");
 
         return CreatedAtAction(
             nameof(Get),
