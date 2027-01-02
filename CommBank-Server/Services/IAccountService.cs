@@ -1,4 +1,5 @@
-﻿using CommBank.Models;
+﻿
+using CommBank.Models;
 
 namespace CommBank.Services
 {
@@ -9,5 +10,11 @@ namespace CommBank.Services
         Task<Account?> GetAsync(string id);
         Task RemoveAsync(string id);
         Task UpdateAsync(string id, Account updatedAccount);
+
+        Task<bool> UpdateBalanceAsync(string accountId, double amount);
+
+        Task AddTransactionIdAsync(string accountId, string transactionId);
+
+        Task RemoveTransactionIdAsync(string accountId, string transactionId);
     }
 }

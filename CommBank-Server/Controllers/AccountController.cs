@@ -28,17 +28,14 @@ public class AccountController : ControllerBase
         return User.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 
-    // GET: api/Account
     [HttpGet]
     public async Task<ActionResult<List<Account>>> Get()
     {
         var userId = GetCurrentUserId();
-
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
         var user = await _usersService.GetAsync(userId);
-
         if (user == null)
             return Unauthorized();
 
@@ -52,18 +49,17 @@ public class AccountController : ControllerBase
         return Ok(accounts);
     }
 
-    // GET: api/Account/{id}
     [HttpGet("{id:length(24)}")]
     public async Task<ActionResult<Account>> Get(string id)
     {
         var userId = GetCurrentUserId();
-
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
         var user = await _usersService.GetAsync(userId);
 
-        if (user == null || !(user.AccountIds ?? new List<string>()).Contains(id))
+        if (user == null ||
+            !(user.AccountIds ?? new List<string>()).Contains(id))
             return NotFound("Account not found.");
 
         var account = await _accountsService.GetAsync(id);
@@ -74,9 +70,8 @@ public class AccountController : ControllerBase
         return Ok(account);
     }
 
-    // POST: api/Account
     [HttpPost]
-    public async Task<IActionResult> Post(Account newAccount)
+    public async Task<IActionResult> Post(CreateAccountRequest request)
     {
         var userId = GetCurrentUserId();
 
@@ -88,9 +83,29 @@ public class AccountController : ControllerBase
         if (user == null)
             return Unauthorized();
 
-        // Never trust IDs supplied by the client.
-        newAccount.Id = null;
-        newAccount.TransactionIds = new List<string>();
+        var allAccounts = await _accountsService.GetAsync();
+        var random = new Random();
+
+        long accountNumber;
+
+        do
+        {
+            accountNumber = random.NextInt64(
+                1000000000L,
+                10000000000L
+            );
+        }
+        while (allAccounts.Any(a => a.Number == accountNumber));
+
+        var newAccount = new Account
+        {
+            Id = null,
+            Name = request.Name.Trim(),
+            Number = accountNumber,
+            AccountType = request.AccountType,
+            Balance = 0,
+            TransactionIds = new List<string>()
+        };
 
         await _accountsService.CreateAsync(newAccount);
 
@@ -106,28 +121,27 @@ public class AccountController : ControllerBase
         );
     }
 
-    // PUT: api/Account/{id}
     [HttpPut("{id:length(24)}")]
     public async Task<IActionResult> Update(
         string id,
         Account updatedAccount)
     {
         var userId = GetCurrentUserId();
-
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
         var user = await _usersService.GetAsync(userId);
 
-        if (user == null || !(user.AccountIds ?? new List<string>()).Contains(id))
+        if (user == null ||
+            !(user.AccountIds ?? new List<string>()).Contains(id))
             return NotFound("Account not found.");
 
         var account = await _accountsService.GetAsync(id);
-
         if (account == null)
             return NotFound("Account not found.");
 
         updatedAccount.Id = account.Id;
+        updatedAccount.Number = account.Number;
         updatedAccount.TransactionIds = account.TransactionIds;
 
         await _accountsService.UpdateAsync(id, updatedAccount);
@@ -135,22 +149,20 @@ public class AccountController : ControllerBase
         return NoContent();
     }
 
-    // DELETE: api/Account/{id}
     [HttpDelete("{id:length(24)}")]
     public async Task<IActionResult> Delete(string id)
     {
         var userId = GetCurrentUserId();
-
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
         var user = await _usersService.GetAsync(userId);
 
-        if (user == null || !(user.AccountIds ?? new List<string>()).Contains(id))
+        if (user == null ||
+            !(user.AccountIds ?? new List<string>()).Contains(id))
             return NotFound("Account not found.");
 
         var account = await _accountsService.GetAsync(id);
-
         if (account == null)
             return NotFound("Account not found.");
 
@@ -159,5 +171,4 @@ public class AccountController : ControllerBase
 
         return NoContent();
     }
-
-
+}

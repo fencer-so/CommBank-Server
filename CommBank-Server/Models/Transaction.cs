@@ -1,4 +1,6 @@
-﻿using MongoDB.Bson;
+﻿
+
+using MongoDB.Bson;
 using System.Text.Json.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using System.ComponentModel.DataAnnotations;
@@ -20,6 +22,12 @@ public class Transaction
     public double Amount { get; set; } = 0.00;
 
     public DateTime DateTime { get; set; } = DateTime.Now;
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? AccountId { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? DestinationAccountId { get; set; }
 
     [BsonRepresentation(BsonType.ObjectId)]
     public string? GoalId { get; set; }

@@ -2,6 +2,9 @@
 using CommBank.Services;
 using CommBank.Models;
 using CommBank.Tests.Fake;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace CommBank.Tests;
 
@@ -15,45 +18,69 @@ public class UserControllerTests
     }
 
     [Fact]
-    public async void GetAll()
+    public async Task GetAll()
     {
-        // Arrange
         var users = collections.GetUsers();
-        IUsersService service = new FakeUsersService(users, users[0]);
+        string userId = users[0].Id!;
+
+        IUsersService service =
+            new FakeUsersService(users, users[0]);
+
         UserController controller = new(service);
 
-        // Act
-        var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        var httpContext = new DefaultHttpContext();
+
+        httpContext.User = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId)
+                },
+                "TestAuthentication"));
+
         controller.ControllerContext.HttpContext = httpContext;
+
         var result = await controller.Get();
 
-        // Assert
-        var index = 0;
-        foreach (User user in result)
-        {
-            Assert.IsAssignableFrom<User>(user);
-            Assert.Equal(users[index].Id, user.Id);
-            Assert.Equal(users[index].Name, user.Name);
-            index++;
-        }
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        var returnedUser =
+            Assert.IsAssignableFrom<UserResponse>(okResult.Value);
+
+        Assert.Equal(users[0].Id, returnedUser.Id);
+        Assert.Equal(users[0].Name, returnedUser.Name);
     }
 
     [Fact]
-    public async void Get()
+    public async Task Get()
     {
-        // Arrange
         var users = collections.GetUsers();
-        IUsersService service = new FakeUsersService(users, users[0]);
+        string userId = users[0].Id!;
+
+        IUsersService service =
+            new FakeUsersService(users, users[0]);
+
         UserController controller = new(service);
 
-        // Act
-        var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
-        controller.ControllerContext.HttpContext = httpContext;
-        var result = await controller.Get(users[0].Id!);
+        var httpContext = new DefaultHttpContext();
 
-        // Assert
-        Assert.IsAssignableFrom<User>(result.Value);
-        Assert.Equal(users[0], result.Value);
-        Assert.NotEqual(users[1], result.Value);
+        httpContext.User = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId)
+                },
+                "TestAuthentication"));
+
+        controller.ControllerContext.HttpContext = httpContext;
+
+        var result = await controller.Get(userId);
+
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        var returnedUser =
+            Assert.IsAssignableFrom<UserResponse>(okResult.Value);
+
+        Assert.Equal(users[0].Id, returnedUser.Id);
+        Assert.Equal(users[0].Name, returnedUser.Name);
+        Assert.NotEqual(users[1].Id, returnedUser.Id);
     }
 }

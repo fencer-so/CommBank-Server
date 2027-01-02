@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+﻿
 using CommBank.Models;
 using CommBank.Services;
 
@@ -6,8 +6,8 @@ namespace CommBank.Tests.Fake;
 
 public class FakeAccountsService : IAccountsService
 {
-    List<Account> _accounts;
-    Account _account;
+    private readonly List<Account> _accounts;
+    private readonly Account _account;
 
     public FakeAccountsService(List<Account> accounts, Account account)
     {
@@ -15,18 +15,27 @@ public class FakeAccountsService : IAccountsService
         _account = account;
     }
 
-    public async Task<List<Account>> GetAsync() =>
-        await Task.FromResult(_accounts);
+    public Task<List<Account>> GetAsync() =>
+        Task.FromResult(_accounts);
 
-    public async Task<Account?> GetAsync(string id) =>
-        await Task.FromResult(_account);
+    public Task<Account?> GetAsync(string id) =>
+        Task.FromResult<Account?>(_account);
 
-    public async Task CreateAsync(Account newAccount) =>
-        await Task.FromResult(true);
+    public Task CreateAsync(Account newAccount) =>
+        Task.CompletedTask;
 
-    public async Task UpdateAsync(string id, Account updatedAccount) =>
-        await Task.FromResult(true);
+    public Task UpdateAsync(string id, Account updatedAccount) =>
+        Task.CompletedTask;
 
-    public async Task RemoveAsync(string id) =>
-        await Task.FromResult(true);
+    public Task RemoveAsync(string id) =>
+        Task.CompletedTask;
+
+    public Task<bool> UpdateBalanceAsync(string accountId, double amount) =>
+        Task.FromResult(true);
+
+    public Task AddTransactionIdAsync(string accountId, string transactionId) =>
+        Task.CompletedTask;
+
+    public Task RemoveTransactionIdAsync(string accountId, string transactionId) =>
+        Task.CompletedTask;
 }
