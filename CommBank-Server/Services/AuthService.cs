@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Options;
-using CommBank.Models;
+﻿using CommBank.Models;
 using MongoDB.Driver;
 
 namespace CommBank.Services;
@@ -16,19 +15,33 @@ public class AuthService : IAuthService
     public async Task<User?> Login(string email, string password)
     {
         var user = await _usersCollection
-            .Find(x => x.Email == email)
+            .Find(x => x.Email == email.Trim())
             .FirstOrDefaultAsync();
 
-        if (user is not null)
+        if (user == null)
         {
-            var isCorrectPassword = BCrypt.Net.BCrypt.Verify(password, user.Password);
-
-            if (isCorrectPassword)
-            {
-                return user;
-            }
+            return null;
         }
 
-        return null;
+        if (string.IsNullOrWhiteSpace(user.Password))
+        {
+            return null;
+        }
+
+        bool isCorrectPassword;
+
+        try
+        {
+            isCorrectPassword = BCrypt.Net.BCrypt.Verify(
+                password,
+                user.Password
+            );
+        }
+        catch (BCrypt.Net.SaltParseException)
+        {
+            return null;
+        }
+
+        return isCorrectPassword ? user : null;
     }
 }

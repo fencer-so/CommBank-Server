@@ -1,8 +1,11 @@
-﻿using CommBank.Controllers;
+﻿
+using CommBank.Controllers;
 using CommBank.Services;
 using CommBank.Models;
 using CommBank.Tests.Fake;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace CommBank.Tests;
 
@@ -16,59 +19,122 @@ public class GoalControllerTests
     }
 
     [Fact]
-    public async void GetAll()
+    public async Task GetAll()
     {
         // Arrange
         var goals = collections.GetGoals();
         var users = collections.GetUsers();
-        IGoalsService goalsService = new FakeGoalsService(goals, goals[0]);
-        IUsersService usersService = new FakeUsersService(users, users[0]);
-        GoalController controller = new(goalsService, usersService);
+
+        string userId = users[0].Id!;
+
+        foreach (var goal in goals)
+        {
+            goal.UserId = userId;
+        }
+
+        IGoalsService goalsService =
+            new FakeGoalsService(goals, goals[0]);
+
+        GoalController controller = new(goalsService);
+
+        var httpContext = new DefaultHttpContext();
+        httpContext.User = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId)
+                },
+                "TestAuthentication"));
+
+        controller.ControllerContext.HttpContext = httpContext;
 
         // Act
-        var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
-        controller.ControllerContext.HttpContext = httpContext;
         var result = await controller.Get();
 
         // Assert
-        var index = 0;
-        foreach (Goal goal in result)
-        {
-            Assert.IsAssignableFrom<Goal>(goal);
-            Assert.Equal(goals[index].Id, goal.Id);
-            Assert.Equal(goals[index].Name, goal.Name);
-            index++;
-        }
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        var returnedGoals =
+            Assert.IsAssignableFrom<List<Goal>>(okResult.Value);
+
+        Assert.Equal(goals.Count, returnedGoals.Count);
     }
 
     [Fact]
-    public async void Get()
+    public async Task Get()
     {
         // Arrange
         var goals = collections.GetGoals();
         var users = collections.GetUsers();
-        IGoalsService goalsService = new FakeGoalsService(goals, goals[0]);
-        IUsersService usersService = new FakeUsersService(users, users[0]);
-        GoalController controller = new(goalsService, usersService);
+
+        string userId = users[0].Id!;
+        goals[0].UserId = userId;
+
+        IGoalsService goalsService =
+            new FakeGoalsService(goals, goals[0]);
+
+        GoalController controller = new(goalsService);
+
+        var httpContext = new DefaultHttpContext();
+        httpContext.User = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId)
+                },
+                "TestAuthentication"));
+
+        controller.ControllerContext.HttpContext = httpContext;
 
         // Act
-        var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
-        controller.ControllerContext.HttpContext = httpContext;
         var result = await controller.Get(goals[0].Id!);
 
         // Assert
-        Assert.IsAssignableFrom<Goal>(result.Value);
-        Assert.Equal(goals[0], result.Value);
-        Assert.NotEqual(goals[1], result.Value);
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Equal(goals[0], okResult.Value);
     }
 
     [Fact]
-    public async void GetForUser()
+    public async Task GetForUser()
     {
         // Arrange
-        
+        var goals = collections.GetGoals();
+        var users = collections.GetUsers();
+
+        string userId = users[0].Id!;
+
+        goals[0].UserId = userId;
+        goals[1].UserId = users[1].Id!;
+        goals[2].UserId = userId;
+
+        IGoalsService goalsService =
+            new FakeGoalsService(goals, goals[0]);
+
+        GoalController controller = new(goalsService);
+
+        var httpContext = new DefaultHttpContext();
+        httpContext.User = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId)
+                },
+                "TestAuthentication"));
+
+        controller.ControllerContext.HttpContext = httpContext;
+
         // Act
-        
+        var result = await controller.Get();
+
         // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        var returnedGoals =
+            Assert.IsAssignableFrom<List<Goal>>(okResult.Value);
+
+        Assert.Equal(2, returnedGoals.Count);
+
+        foreach (var goal in returnedGoals)
+        {
+            Assert.Equal(userId, goal.UserId);
+        }
     }
 }

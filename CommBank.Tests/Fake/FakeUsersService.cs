@@ -1,12 +1,13 @@
-﻿using CommBank.Models;
+﻿
+using CommBank.Models;
 using CommBank.Services;
 
 namespace CommBank.Tests.Fake;
 
 public class FakeUsersService : IUsersService
 {
-    List<User> _users;
-    User _user;
+    private readonly List<User> _users;
+    private readonly User _user;
 
     public FakeUsersService(List<User> users, User user)
     {
@@ -14,18 +15,24 @@ public class FakeUsersService : IUsersService
         _user = user;
     }
 
-    public async Task<List<User>> GetAsync() =>
-        await Task.FromResult(_users);
+    public Task<List<User>> GetAsync() =>
+        Task.FromResult(_users);
 
-    public async Task<User?> GetAsync(string id) =>
-        await Task.FromResult(_user);
+    public Task<User?> GetAsync(string id) =>
+        Task.FromResult<User?>(_user);
 
-    public async Task CreateAsync(User newUser) =>
-        await Task.FromResult(true);
+    public Task CreateAsync(User newUser) =>
+        Task.CompletedTask;
 
-    public async Task UpdateAsync(string id, User updatedUser) =>
-        await Task.FromResult(true);
+    public Task UpdateAsync(string id, User updatedUser) =>
+        Task.CompletedTask;
 
-    public async Task RemoveAsync(string id) =>
-        await Task.FromResult(true);
+    public Task RemoveAsync(string id) =>
+        Task.CompletedTask;
+
+    public Task AddAccountIdAsync(string userId, string accountId) =>
+        Task.CompletedTask;
+
+    public Task RemoveAccountIdAsync(string userId, string accountId) =>
+        Task.CompletedTask;
 }
